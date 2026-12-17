@@ -43,6 +43,16 @@ You will also need a wireless network card that supports `monitor mode` and `pac
 
 The installation instructions are available [here](https://github.com/martin-olivier/airgorah/wiki/Installation).
 
+### Passive Linux diagnostics package
+
+The separate `airgorah-diagnostics` package shows only the wireless interfaces and current connection status reported by `iw`; it does not include Airgorah's scanning, capture, deauthentication, or password-cracking interface or agent. On an x86_64 Debian-based system such as Kali Linux, build it with Docker:
+
+```sh
+docker build --target diagnostics-package --output . .
+```
+
+This creates `airgorah-diagnostics_amd64.deb`. Install it with `sudo apt install ./airgorah-diagnostics_amd64.deb`; apt resolves the `libgtk-4-1` and `iw` dependencies from configured repositories. Launch **Airgorah Diagnostics** from the desktop application menu. Installation requires authorization, but the app itself runs as a regular user.
+
 ## Usage
 
 The documentation about the usage of the application is available [here](https://github.com/martin-olivier/airgorah/wiki/Usage).

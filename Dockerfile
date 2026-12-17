@@ -41,3 +41,36 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 # Only the packages are written to the host by: docker build --output . .
 FROM scratch AS packages
 COPY --from=build /out/ /
+
+##### Passive diagnostics package #####
+
+FROM builder AS diagnostics-build
+
+COPY . .
+
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    cargo build --release --locked --package airgorah --bin airgorah-diagnostics && \
+    mkdir -p /tmp/airgorah-diagnostics-root/usr/bin \
+             /tmp/airgorah-diagnostics-root/usr/share/applications \
+             /out && \
+    install -m 0755 target/release/airgorah-diagnostics \
+        /tmp/airgorah-diagnostics-root/usr/bin/airgorah-diagnostics && \
+    install -m 0644 package/diagnostics.desktop \
+        /tmp/airgorah-diagnostics-root/usr/share/applications/airgorah-diagnostics.desktop && \
+    cd /tmp/airgorah-diagnostics-root && \
+    fpm -f -s dir -t deb \
+        -n airgorah-diagnostics \
+        -v 0.9.0 \
+        -a native \
+        --license MIT \
+        --maintainer "Martin Olivier <martin.olivier@live.fr>" \
+        --description "Passive display of this device's Wi-Fi connection status" \
+        --url https://github.com/martin-olivier/airgorah \
+        --depends libgtk-4-1 \
+        --depends iw \
+        -p /out/airgorah-diagnostics_amd64.deb \
+        usr/bin/airgorah-diagnostics=/usr/bin/airgorah-diagnostics \
+        usr/share/applications/airgorah-diagnostics.desktop=/usr/share/applications/airgorah-diagnostics.desktop
+
+FROM scratch AS diagnostics-package
+COPY --from=diagnostics-build /out/ /

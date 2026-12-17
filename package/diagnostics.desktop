@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Airgorah Diagnostics
+Comment=Show this device's Wi-Fi connection status
+Exec=airgorah-diagnostics
+Icon=network-wireless
+Categories=Network;Utility;
+Type=Application
+Terminal=false
